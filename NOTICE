@@ -1,21 +1,17 @@
-Shuttle Bus Management System
-Copyright (c) 2026
+建筑设计图纸审查流转系统
+Copyright (c) 2024
 
-This project includes the following third-party components:
+This project is provided as a generated local project sample.
+It may include open source dependencies declared in package manifests, lockfiles, or requirements files in this repository.
 
-1. Gin Web Framework
-   - License: MIT
-   - URL: https://github.com/gin-gonic/gin
+Detected third-party technologies and libraries include:
+- Vue
+- Vite
+- Element Plus
+- Pinia
+- Gin
+- GORM
+- SQLite Driver
 
-2. Gorm ORM
-   - License: MIT
-   - URL: https://gorm.io
-
-3. SQLite Driver
-   - License: MIT
-   - URL: https://github.com/mattn/go-sqlite3
-
-All other components are original or use compatible licenses.
-
-For the full license text of third-party components, please refer to their
-respective repositories.
+Third-party components remain subject to their own license terms.
+This project source code is licensed under the MIT License. See the LICENSE file for details.

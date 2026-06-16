@@ -1,228 +1,332 @@
-# Shuttle Bus Management System
+# 建筑设计图纸审查流转系统
 
-校园班车管理系统 - Go后端REST API服务
-
-## 项目概述
-
-这是一个面向校园班车管理的后端系统，核心功能包括：
-- 班车线路管理
-- 候车站点管理
-- 排队人数预测
-- 临时加车安排
-- 容量异常检测
-- 统计聚合分析
-- 审计日志追踪
+一个完整的建筑设计图纸审查流转管理系统，支持项目、图纸版本、专业分类、审查意见、整改回复、审查状态流转、版本对比摘要、问题统计等功能。
 
 ## 技术栈
 
-- **语言**: Go 1.21+
-- **框架**: Gin
-- **ORM**: Gorm
-- **数据库**: SQLite
+- **后端**: Go + Gin + GORM + SQLite
+- **前端**: Vue3 + Element Plus + ECharts
+- **部署**: Docker + Docker Compose
 
-## 快速开始
+## 功能模块
 
-### 1. 安装依赖
+### 1. 项目管理
+- 项目创建、编辑、删除
+- 项目基本信息管理（编号、名称、地址、建设单位、设计单位等）
+- 项目状态管理（进行中、已完成、已归档）
+- 项目负责人分配
+- 项目统计（图纸数、审查进度、意见统计）
 
-```bash
-go mod tidy
-```
+### 2. 图纸管理
+- 图纸创建、编辑、删除
+- 专业分类（建筑、结构、机电、给排水、电气、暖通等）
+- 图纸版本管理
+- 当前版本状态跟踪
 
-### 2. 初始化数据库
+### 3. 版本管理
+- 多版本支持（V1, V2, V3...）
+- 版本状态流转：草稿 → 提交审查 → 审查中 → 已审查 → 审批通过
+- 版本变更说明
+- 版本历史查看
+- 版本对比摘要
 
-```bash
-# 初始化数据库并导入seed数据
-go run src/scripts/init_db.go
-```
+### 4. 审查流程
+- 提交审查
+- 开始审查
+- 完成审查（通过/驳回）
+- 审批通过
+- 审查日志记录
 
-或者设置自定义数据库路径：
-```bash
-```
+### 5. 审查意见
+- 意见创建、编辑、删除
+- 意见分类（一般、主要、次要、严重）
+- 意见状态（待解决、已解决）
+- 图纸标注位置
+- 意见统计
 
-### 3. 启动服务
+### 6. 整改回复
+- 回复提交
+- 回复审核（接受/拒绝）
+- 附件支持
 
-```bash
-# 默认端口8080
-go run src/main.go
-```
+### 7. 统计分析
+- 仪表盘统计
+- 项目统计
+- 专业统计
+- 意见统计
+- 数据可视化图表
 
-自定义端口：
-```bash
-PORT=9000 go run src/main.go
-```
+### 8. 用户管理
+- 用户创建、编辑、删除
+- 角色管理（管理员、审查员、设计师、审批人）
+- 密码重置
 
-### 4. 运行测试
+### 9. 专业管理
+- 专业分类管理
+- 专业代码配置
+- 排序管理
 
-```bash
-# 运行单元测试
-go test ./src/...
+## 测试账号
 
-# 运行并显示详细输出
-go test -v ./src/...
-```
+系统初始化时自动创建以下测试账号：
 
-## API接口列表
+| 用户名 | 密码 | 角色 | 权限 |
+|--------|------|------|------|
+| admin | admin123 | 管理员 | 全部权限 |
+| reviewer | reviewer123 | 审查员 | 审查管理 |
+| designer | designer123 | 设计师 | 图纸管理 |
+| approver | approver123 | 审批人 | 审批权限 |
 
-### 班车线路管理 (8个接口)
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| POST | /api/v1/routes | 创建线路 |
-| GET | /api/v1/routes | 列表查询 |
-| GET | /api/v1/routes/:id | 获取详情 |
-| PUT | /api/v1/routes/:id | 更新线路 |
-| DELETE | /api/v1/routes/:id | 删除线路 |
+## 启动方式
 
-### 候车站点管理 (6个接口)
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| POST | /api/v1/stations | 创建站点 |
-| POST | /api/v1/stations/import | 批量导入 |
-| GET | /api/v1/stations | 列表查询 |
-| GET | /api/v1/stations/route/:routeID | 按线路查询 |
-| PUT | /api/v1/stations/:id | 更新站点 |
-| DELETE | /api/v1/stations/:id | 删除站点 |
-
-### 车辆容量管理 (5个接口)
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| POST | /api/v1/vehicle-capacities | 创建车辆容量 |
-| GET | /api/v1/vehicle-capacities | 列表查询 |
-| GET | /api/v1/vehicle-capacities/:id | 获取详情 |
-| PUT | /api/v1/vehicle-capacities/:id | 更新 |
-| DELETE | /api/v1/vehicle-capacities/:id | 删除 |
-
-### 排队人数管理 (6个接口)
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| POST | /api/v1/queue-counts | 记录排队人数 |
-| GET | /api/v1/queue-counts | 列表查询 |
-| GET | /api/v1/queue-counts/station/:stationID | 按站点查询 |
-| GET | /api/v1/queue-counts/:id | 获取详情 |
-| PUT | /api/v1/queue-counts/:id | 更新 |
-| DELETE | /api/v1/queue-counts/:id | 删除 |
-
-### 临时加车管理 (3个接口)
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| POST | /api/v1/temporary-vehicles | 创建临时加车 |
-| GET | /api/v1/temporary-vehicles | 列表查询 |
-| PUT | /api/v1/temporary-vehicles/:id | 更新 |
-
-### 发车时刻管理 (6个接口)
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| POST | /api/v1/departure-times | 创建发车时刻 |
-| GET | /api/v1/departure-times | 列表查询 |
-| GET | /api/v1/departure-times/route/:routeID | 按线路查询 |
-| GET | /api/v1/departure-times/:id | 获取详情 |
-| PUT | /api/v1/departure-times/:id | 更新 |
-| DELETE | /api/v1/departure-times/:id | 删除 |
-
-### 乘车反馈管理 (4个接口)
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| POST | /api/v1/ride-feedbacks | 创建反馈 |
-| GET | /api/v1/ride-feedbacks | 列表查询 |
-| PUT | /api/v1/ride-feedbacks/:id | 更新 |
-| DELETE | /api/v1/ride-feedbacks/:id | 删除 |
-
-### 规则配置管理 (6个接口)
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| POST | /api/v1/rule-configs | 创建规则 |
-| GET | /api/v1/rule-configs | 列表查询 |
-| GET | /api/v1/rule-configs/active | 获取生效规则 |
-| GET | /api/v1/rule-configs/:id | 获取详情 |
-| PUT | /api/v1/rule-configs/:id | 更新 |
-| DELETE | /api/v1/rule-configs/:id | 删除 |
-
-### 领域服务 (3个接口)
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| POST | /api/v1/domain/predict-queue | 预测站点排队 |
-| POST | /api/v1/domain/additional-vehicle-suggestion | 计算加车建议 |
-| POST | /api/v1/domain/check-capacity | 检查容量异常 |
-
-### 统计聚合 (2个接口)
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| GET | /api/v1/statistics/waiting-time | 平均候车时长统计 |
-| GET | /api/v1/statistics/load-rate | 满载率统计 |
-
-### 排队快照 (4个接口)
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| POST | /api/v1/snapshots | 创建快照 |
-| GET | /api/v1/snapshots | 列表查询 |
-| GET | /api/v1/snapshots/station/:stationID | 按站点查询 |
-| GET | /api/v1/snapshots/date-range | 按日期范围查询 |
-
-### 异常事件管理 (3个接口)
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| GET | /api/v1/exceptions | 列表查询 |
-| GET | /api/v1/exceptions/pending | 待处理异常 |
-| PUT | /api/v1/exceptions/:id/handle | 处理异常 |
-
-### 状态流转 (2个接口)
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| POST | /api/v1/transitions | 状态变更 |
-| GET | /api/v1/transitions/history | 流转历史 |
-
-### 审计日志 (4个接口)
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| GET | /api/v1/audit-logs | 列表查询 |
-| GET | /api/v1/audit-logs/entity | 按实体查询 |
-| GET | /api/v1/audit-logs/batch/:batchID | 按批次查询 |
-| GET | /api/v1/audit-logs/date-range | 按日期范围查询 |
-
-## 业务规则
-
-1. **加车建议计算**: 根据站点排队人数、车辆容量、发车间隔和历史满载率计算加车建议
-2. **超容量异常判定**: 当排队人数超过容量时，自动进入异常队列，记录触发字段、阈值、处理人和处理时限
-3. **数据一致性校验**: 预测站点排队前必须校验班车线路、候车站点和排队人数之间的一致性，缺少关键字段时只允许保存草稿
-4. **聚合统计**: 平均候车时长、满载率和加车命中率按日/批次/责任角色聚合，支持查看明细来源
-5. **状态流转限制**: 草稿→待复核→待补充→已确认→已归档→已驳回，驳回必须填写原因
-
-## Seed数据说明
-
-系统包含40+条seed数据，覆盖以下状态：
-- 正常状态 (confirmed, active, recorded)
-- 待审核状态 (pending_review)
-- 待补充状态 (pending_supplement)
-- 已归档状态 (archived)
-- 已驳回状态 (rejected)
-
-## 测试样本
-
-使用 tests/api_examples.http 文件进行接口测试，可导入到 VS Code 的 REST Client 插件或使用 curl 命令。
-
-样本：
-```bash
-# 健康检查
-curl http://localhost:8080/health
-
-# 创建线路
-curl -X POST http://localhost:8080/api/v1/routes \
-  -H "Content-Type: application/json" \
-  -H "X-Operator: admin" \
-  -d '{"code":"R010","name":"测试线路","status":"draft"}'
-
-# 预测排队
-curl -X POST http://localhost:8080/api/v1/domain/predict-queue \
-  -H "Content-Type: application/json" \
-  -d '{"route_id":1,"station_id":1,"target_hour":9}'
-```
-
-## 数据库文件
+### 方式一：Docker Compose 启动（推荐）
 
 ```bash
+# 克隆项目后，在项目根目录执行
+docker-compose up -d
+
+# 查看日志
+docker-compose logs -f
+
+# 停止服务
+docker-compose down
 ```
 
-## 环境变量
+启动后访问：
+- 前端页面：http://localhost
+- 后端 API：http://localhost:8080
 
-| 变量 | 说明 | 默认值 |
-|------|------|--------|
-| PORT | 服务端口 | 8080 |
+### 方式二：本地开发启动
+
+#### 后端启动
+
+```bash
+cd backend
+
+# 安装依赖
+go mod download
+
+# 运行（会自动创建数据库和初始数据）
+go run main.go
+
+# 后端服务运行在 http://localhost:8080
+```
+
+#### 前端启动
+
+```bash
+cd frontend
+
+# 安装依赖
+npm install
+
+# 开发模式启动
+npm run dev
+
+# 前端服务运行在 http://localhost:3000
+```
+
+### 方式三：Docker 单独构建
+
+```bash
+# 构建并运行后端
+cd backend
+docker build -t drawing-review-backend .
+docker run -d -p 8080:8080 -v $(pwd)/data:/data drawing-review-backend
+
+# 构建并运行前端
+cd frontend
+docker build -t drawing-review-frontend .
+docker run -d -p 80:80 drawing-review-frontend
+```
+
+## 核心数据模型
+
+### User（用户）
+- ID, Username, Password, Name, Email, Phone, Role, Avatar
+
+### Project（项目）
+- ID, Code, Name, Description, Address, Client, Designer, Status, StartDate, EndDate, ManagerID
+
+### Discipline（专业分类）
+- ID, Code, Name, Description, SortOrder
+
+### Drawing（图纸）
+- ID, ProjectID, DisciplineID, Code, Name, Description, CurrentVerID
+
+### DrawingVersion（图纸版本）
+- ID, DrawingID, VersionNo, Status, SubmitterID, ReviewerID, ApproverID, Changes
+- 状态：draft, submitted, reviewing, reviewed, approved, rejected
+
+### Comment（审查意见）
+- ID, VersionID, AuthorID, Type, Content, PositionX, PositionY, PageNo, Status
+- 类型：general, major, minor, critical
+- 状态：open, resolved
+
+### Response（整改回复）
+- ID, CommentID, AuthorID, Content, Attachments, Status
+
+### ReviewLog（审查日志）
+- ID, VersionID, Action, OperatorID, FromStatus, ToStatus, Remark
+
+## API 接口
+
+### 认证
+- POST /api/auth/login - 登录
+- GET /api/auth/me - 获取当前用户
+- POST /api/auth/change-password - 修改密码
+
+### 仪表盘
+- GET /api/dashboard/stats - 仪表盘统计
+
+### 用户
+- GET /api/users - 用户列表
+- POST /api/users - 创建用户
+- PUT /api/users/:id - 更新用户
+- DELETE /api/users/:id - 删除用户
+- POST /api/users/:id/reset-password - 重置密码
+
+### 专业
+- GET /api/disciplines - 专业列表
+- POST /api/disciplines - 创建专业
+- PUT /api/disciplines/:id - 更新专业
+- DELETE /api/disciplines/:id - 删除专业
+
+### 项目
+- GET /api/projects - 项目列表
+- POST /api/projects - 创建项目
+- GET /api/projects/:id - 项目详情
+- PUT /api/projects/:id - 更新项目
+- DELETE /api/projects/:id - 删除项目
+- GET /api/projects/:id/stats - 项目统计
+
+### 图纸
+- GET /api/drawings - 图纸列表
+- POST /api/drawings - 创建图纸
+- GET /api/drawings/:id - 图纸详情
+- PUT /api/drawings/:id - 更新图纸
+- DELETE /api/drawings/:id - 删除图纸
+
+### 版本
+- GET /api/drawings/:id/versions - 版本列表
+- POST /api/drawings/:id/versions - 创建版本
+- GET /api/versions/:versionId - 版本详情
+- POST /api/versions/:versionId/submit - 提交审查
+- POST /api/versions/:versionId/start-review - 开始审查
+- POST /api/versions/:versionId/review - 完成审查
+- POST /api/versions/:versionId/approve - 审批通过
+- GET /api/versions/:versionId/logs - 审查日志
+- GET /api/versions/compare - 版本对比
+
+### 审查意见
+- GET /api/comments - 意见列表
+- POST /api/comments - 创建意见
+- PUT /api/comments/:id - 更新意见
+- DELETE /api/comments/:id - 删除意见
+- POST /api/comments/:id/resolve - 解决意见
+- GET /api/comments/stats - 意见统计
+
+### 整改回复
+- GET /api/responses - 回复列表
+- POST /api/responses - 创建回复
+- POST /api/responses/:id/review - 审核回复
+
+## 项目结构
+
+```
+.
+├── backend/                 # 后端代码
+│   ├── database/           # 数据库初始化
+│   ├── handlers/           # API 处理器
+│   ├── middleware/         # 中间件
+│   ├── models/             # 数据模型
+│   ├── Dockerfile
+│   ├── go.mod
+│   └── main.go             # 入口文件
+├── frontend/               # 前端代码
+│   ├── src/
+│   │   ├── components/     # 组件
+│   │   ├── router/         # 路由
+│   │   ├── stores/         # Pinia 状态管理
+│   │   ├── views/          # 页面视图
+│   │   ├── App.vue
+│   │   └── main.js
+│   ├── Dockerfile
+│   ├── nginx.conf
+│   ├── package.json
+│   └── vite.config.js
+├── docker-compose.yml
+└── README.md
+```
+
+## 核心功能入口
+
+1. **仪表盘** - 系统概览和统计数据
+2. **项目管理** - 管理所有项目
+3. **图纸管理** - 管理图纸和版本
+4. **审查管理** - 处理审查流程
+5. **意见管理** - 查看和处理审查意见
+6. **统计分析** - 数据报表和图表
+7. **用户管理** - 系统用户管理（管理员）
+8. **专业管理** - 专业分类配置（管理员）
+
+## 数据库
+
+系统使用 SQLite 数据库，启动时会自动：
+1. 创建所有数据表
+2. 执行数据库迁移
+3. 初始化种子数据（测试账号、专业分类、示例项目）
+
+**初始化数据包括：**
+- 4个测试账号（admin、reviewer、designer、approver）
+- 6个专业分类（建筑、结构、机电、给排水、电气、暖通）
+- 3个示例项目
+- 9张示例图纸
+- 10个图纸版本（涵盖不同状态）
+- 6条审查意见
+- 6条审查日志
+
+数据库文件：`backend/drawing_review.db`
+
+**重置数据库：**
+```bash
+cd backend
+rm -f drawing_review.db
+go run main.go
+```
+
+## 快速测试流程
+
+### 1. 登录测试
+访问 http://localhost:3000，使用测试账号登录：
+- 管理员：admin / admin123
+- 审查员：reviewer / reviewer123
+- 设计师：designer / designer123
+- 审批人：approver / approver123
+
+### 2. 核心功能测试
+1. **仪表盘** - 查看系统统计数据
+2. **项目管理** - 查看示例项目，创建新项目
+3. **图纸管理** - 查看示例图纸，创建新图纸
+4. **审查管理** - 处理待审查的版本
+5. **意见管理** - 查看和处理审查意见
+6. **统计分析** - 查看数据报表
+
+### 3. 审查流程测试
+1. 进入图纸详情页
+2. 点击"提交审查"（草稿状态）
+3. 点击"开始审查"（待审查状态）
+4. 点击"完成审查"（审查中状态）
+5. 点击"审批通过"（已审查状态，需要审批人权限）
+
+## 注意事项
+
+1. 首次启动会自动创建数据库和初始数据
+2. 默认端口：前端 3000，后端 8080
+3. 使用 Docker 时数据会持久化到 `./data` 目录
+4. 生产环境请修改 JWT 密钥和密码
+5. 前端开发服务器会自动代理后端 API 到 `/api` 路径
+
+## 许可证
+
+MIT License
